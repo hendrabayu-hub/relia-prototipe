@@ -1,0 +1,13 @@
+pertanyaan,jenis,peran,relevansi,abstain,top4,recall_at4,hit_at1,dok_kedaluwarsa,abstain_benar
+Apa langkah isolasi hidraulik sebelum masuk VRM?,langsung,teknisi,0.365,False,SOP-PML-001,1.0,True,False,True
+Siapa yang harus memasang gembok saat LOTO raw mill?,langsung,teknisi,0.484,False,"SOP-PML-001, MAN-OEM-VRM-07",1.0,True,False,True
+Apa penyebab umum vibrasi tinggi pada vertical mill?,langsung,teknisi,0.363,False,"MAN-OEM-VRM-07, RCA-2025-014",1.0,True,False,True
+Apa akar masalah trip vibrasi VRM akibat water spray?,langsung,teknisi,0.508,False,"RCA-2025-014, MAN-OEM-VRM-07",1.0,True,False,True
+Apa tindakan bila muncul hot spot pada shell kiln?,langsung,teknisi,0.402,False,"GDL-KLN-02, SOP-PML-014",1.0,True,False,True
+Spare part apa yang sering dipakai saat PMC cement mill?,langsung,planner,0.504,False,"CHK-PMC-CM-01, MAN-OEM-VRM-07, SOP-PML-001",1.0,True,False,True
+"Tekanan pompa turun dan vibrasi naik, apa kemungkinan penyebabnya?",langsung,teknisi,0.501,False,"SOP-PML-014, SOP-PML-001",1.0,True,False,True
+Bolehkah mengubah setting peralatan di luar rentang pabrikan?,langsung,teknisi,0.515,False,"KEB-K3-005, MAN-OEM-VRM-07, SOP-PML-001",1.0,True,False,True
+"VRM trip vibrasi, apa penyebabnya dan bagaimana LOTO sebelum memeriksa nozzle?",multi-passage,teknisi,0.273,False,"SOP-PML-001, RCA-2025-014, MAN-OEM-VRM-07",1.0,True,False,True
+Apa akar masalah hot spot kiln sebelumnya dan apa tindakannya?,multi-passage,engineer,0.38,False,"RCA-2024-009, GDL-KLN-02",1.0,True,False,True
+Berapa harga semen curah per ton bulan ini?,tanpa bukti,teknisi,0.091,True,"KEB-K3-005, MAN-OEM-VRM-07, GDL-KLN-02",,,False,True
+Bagaimana cara mengganti kampas rem truk loader?,tanpa bukti,teknisi,0.077,True,"GDL-KLN-02, KEB-K3-005",,,False,True

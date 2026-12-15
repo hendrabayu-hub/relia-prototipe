@@ -1,0 +1,4 @@
+Metode,Precision,Recall,F1,FAR_pct,MAR_pct,AUC_PR_gabungan,AUC_PR_median_berkas
+VAE,0.683,0.886,0.771,47.561,11.409,0.853,0.942
+PCA T²+Q,0.67,0.87,0.757,49.728,12.951,0.804,0.891
+Isolation Forest,0.762,0.411,0.534,14.887,58.93,0.742,0.776

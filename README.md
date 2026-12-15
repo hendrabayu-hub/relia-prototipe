@@ -1,0 +1,66 @@
+# RELIA – Reliability Intelligence Assistant (prototipe)
+
+Prototipe akademik Take Home Test UAS *Pembelajaran Mesin dan Paradigma Generatif*
+(Magister Data Sains & Kecerdasan Buatan USU). RELIA menggabungkan **RAG** (retrieval dokumen
+pemeliharaan + kutipan), **prompt RCTICO/Chain-of-Thought**, **guardrail kutipan & K3**, dan
+**deteksi anomali sensor** (PCA T²+Q, Isolation Forest, **VAE**).
+
+**Tidak membutuhkan API, key, atau layanan eksternal.**
+
+* Repositori: https://github.com/hendrabayu-hub/relia-prototipe
+* Website simulator (GitHub Pages): https://hendrabayu-hub.github.io/relia-prototipe/
+Generator jawaban bawaan bersifat ekstraktif dan berjalan offline; opsi LLM lokal memakai
+[Ollama](https://ollama.com) di komputer sendiri (tanpa key).
+
+> Dokumen di `relia/kb/` adalah **contoh** untuk uji, bukan dokumen resmi PT Semen Padang.
+> Data sensor memakai SKAB (testbed pompa air; Katser & Kozitsin, 2020, GPL-3.0), bukan data pabrik.
+
+## Tiga cara menjalankan
+
+### 1. Website (tanpa instalasi)
+* Buka `docs/index.html` langsung di browser, atau
+* **GitHub Pages**: Settings → Pages → *Build and deployment* → Source: **GitHub Actions**.
+  Workflow `pages.yml` menerbitkan `docs/` ke https://hendrabayu-hub.github.io/relia-prototipe/.
+
+### 2. GitHub Actions / Codespaces (di server GitHub)
+* Tab **Actions → Simulasi RELIA → Run workflow**: memasang paket, mengunduh SKAB, menjalankan
+  benchmark anomali dan evaluasi RAG, lalu menyimpan hasil sebagai artifact `hasil-simulasi-relia`.
+* **Code → Codespaces → Create codespace**: lingkungan siap pakai; jalankan
+  `cd relia && streamlit run app.py` lalu buka port 8501.
+
+### 3. Komputer sendiri
+```bash
+pip install -r requirements.txt
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+git clone --depth 1 https://github.com/waico/SKAB.git
+cd relia
+python benchmark_anomaly.py ../SKAB/data     # benchmark PCA / Isolation Forest / VAE
+python run_simulation.py                     # evaluasi retrieval + generator + guardrail
+streamlit run app.py                         # antarmuka di http://localhost:8501
+```
+
+### Opsi LLM lokal (Ollama, tanpa API key)
+```bash
+ollama pull qwen2.5:3b
+OLLAMA_ORIGINS="*" ollama serve              # agar website boleh memanggil localhost
+export RELIA_MODE=ollama                      # untuk versi Python
+```
+Bila Ollama tidak berjalan, RELIA otomatis kembali ke generator ekstraktif.
+
+## Struktur
+| Berkas | Fungsi |
+|---|---|
+| `relia/relia_rag.py` | Indexing, retrieval hibrida BM25 + TF-IDF (RRF), filter status/akses, parent-document SOP, abstain, prompt, guardrail, log |
+| `relia/relia_generate.py` | Generator lokal: ekstraktif (offline) atau Ollama (lokal) |
+| `relia/relia_anomaly.py` | Detektor PCA T²+Q, Isolation Forest, VAE (PyTorch) |
+| `relia/benchmark_anomaly.py` | Benchmark pada 34 berkas SKAB |
+| `relia/run_simulation.py` | 12 soal uji retrieval + guardrail |
+| `relia/app.py` | Antarmuka Streamlit |
+| `relia/kb/` | 9 dokumen contoh dengan metadata |
+| `relia/hasil/` | Keluaran simulasi |
+| `docs/index.html` | Website simulator (satu berkas, semua logika di browser) |
+
+## Mengganti dengan dokumen nyata
+Simpan SOP/manual/RCA resmi di `relia/kb/` sebagai Markdown dengan header metadata
+(`id, judul, revisi, tanggal_efektif, status, area, peralatan, akses`) dan perbarui daftar `TEST`
+di `run_simulation.py` dengan kunci jawaban yang disahkan engineer.

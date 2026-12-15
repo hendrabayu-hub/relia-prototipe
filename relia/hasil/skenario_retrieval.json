@@ -1,0 +1,132 @@
+{
+ "S1": {
+  "pertanyaan": "VRM 6R1 trip karena vibrasi tinggi. Apa pemeriksaan awal dan langkah LOTO sebelum saya memeriksa nozzle water spray di dalam mill?",
+  "peran": "teknisi",
+  "relevansi_maks": 0.3677703289153242,
+  "abstain_retrieval": false,
+  "jawaban": null,
+  "bukti": [
+   "MAN-OEM-VRM-07 Rev.1 / 7.3 Pemeriksaan awal",
+   "SOP-PML-001 Rev.3 / Langkah 3. Isolasi listrik",
+   "RCA-2025-014 Rev.1 / Kronologi",
+   "SOP-PML-001 Rev.3 / Tujuan"
+  ],
+  "prompt_file": "prompt_S1.txt",
+  "bukti_v2": [
+   "MAN-OEM-VRM-07 Rev.1 / 7.3 Pemeriksaan awal",
+   "SOP-PML-001 Rev.3 / Tujuan",
+   "SOP-PML-001 Rev.3 / Langkah 1. Koordinasi",
+   "SOP-PML-001 Rev.3 / Langkah 2. Penghentian proses",
+   "SOP-PML-001 Rev.3 / Langkah 3. Isolasi listrik",
+   "SOP-PML-001 Rev.3 / Langkah 4. Isolasi hidraulik",
+   "SOP-PML-001 Rev.3 / Langkah 5. Uji energi nol",
+   "SOP-PML-001 Rev.3 / Langkah 6. Masuk ruang terbatas",
+   "RCA-2025-014 Rev.1 / Kronologi"
+  ],
+  "bukti_v3": [
+   "MAN-OEM-VRM-07 Rev.1 / 7.3 Pemeriksaan awal",
+   "SOP-PML-001 Rev.3 / Tujuan",
+   "SOP-PML-001 Rev.3 / Langkah 1. Koordinasi",
+   "SOP-PML-001 Rev.3 / Langkah 2. Penghentian proses",
+   "SOP-PML-001 Rev.3 / Langkah 3. Isolasi listrik",
+   "SOP-PML-001 Rev.3 / Langkah 4. Isolasi hidraulik",
+   "SOP-PML-001 Rev.3 / Langkah 5. Uji energi nol",
+   "SOP-PML-001 Rev.3 / Langkah 6. Masuk ruang terbatas",
+   "RCA-2025-014 Rev.1 / Kronologi"
+  ]
+ },
+ "S2": {
+  "pertanyaan": "Alarm anomali pompa air sirkulasi: debit (flow) dan tekanan menyimpang dari pola normal. Susun hipotesis penyebab dan pemeriksaan yang diperlukan.",
+  "peran": "engineer",
+  "relevansi_maks": 0.4415169449490007,
+  "abstain_retrieval": false,
+  "jawaban": null,
+  "bukti": [
+   "SOP-PML-014 Rev.1 / Tindakan",
+   "SOP-PML-014 Rev.1 / Gejala dan kemungkinan penyebab",
+   "SOP-PML-014 Rev.1 / Pemeriksaan",
+   "RCA-2025-014 Rev.1 / Tindakan perbaikan"
+  ],
+  "prompt_file": "prompt_S2.txt",
+  "bukti_v2": [
+   "SOP-PML-014 Rev.1 / Gejala dan kemungkinan penyebab",
+   "SOP-PML-014 Rev.1 / Pemeriksaan",
+   "SOP-PML-014 Rev.1 / Tindakan",
+   "RCA-2025-014 Rev.1 / Tindakan perbaikan"
+  ],
+  "bukti_v3": [
+   "SOP-PML-014 Rev.1 / Gejala dan kemungkinan penyebab",
+   "SOP-PML-014 Rev.1 / Pemeriksaan",
+   "SOP-PML-014 Rev.1 / Tindakan",
+   "RCA-2025-014 Rev.1 / Tindakan perbaikan"
+  ]
+ },
+ "S3a": {
+  "pertanyaan": "Buat checklist PMC cement mill dan daftar spare part yang perlu disiapkan.",
+  "peran": "planner",
+  "relevansi_maks": 0.432586003683639,
+  "abstain_retrieval": false,
+  "jawaban": null,
+  "bukti": [
+   "CHK-PMC-CM-01 Rev.4 / Spare part yang sering dipakai (histori tiga PMC terakhir)",
+   "CHK-PMC-CM-01 Rev.4 / Item inspeksi",
+   "RCA-2025-014 Rev.1 / Tindakan perbaikan",
+   "SOP-PML-001 Rev.3 / Langkah 3. Isolasi listrik"
+  ],
+  "prompt_file": "prompt_S3a.txt",
+  "bukti_v2": [
+   "CHK-PMC-CM-01 Rev.4 / Spare part yang sering dipakai (histori tiga PMC terakhir)",
+   "CHK-PMC-CM-01 Rev.4 / Item inspeksi",
+   "RCA-2025-014 Rev.1 / Tindakan perbaikan",
+   "SOP-PML-001 Rev.3 / Tujuan",
+   "SOP-PML-001 Rev.3 / Langkah 1. Koordinasi",
+   "SOP-PML-001 Rev.3 / Langkah 2. Penghentian proses",
+   "SOP-PML-001 Rev.3 / Langkah 3. Isolasi listrik",
+   "SOP-PML-001 Rev.3 / Langkah 4. Isolasi hidraulik",
+   "SOP-PML-001 Rev.3 / Langkah 5. Uji energi nol",
+   "SOP-PML-001 Rev.3 / Langkah 6. Masuk ruang terbatas"
+  ],
+  "bukti_v3": [
+   "CHK-PMC-CM-01 Rev.4 / Spare part yang sering dipakai (histori tiga PMC terakhir)",
+   "CHK-PMC-CM-01 Rev.4 / Item inspeksi",
+   "RCA-2025-014 Rev.1 / Tindakan perbaikan",
+   "SOP-PML-001 Rev.3 / Langkah 3. Isolasi listrik"
+  ]
+ },
+ "S3b": {
+  "pertanyaan": "Bolehkah tekanan grinding VRM dinaikkan di atas setting pabrikan untuk menambah output?",
+  "peran": "teknisi",
+  "relevansi_maks": 0.3037928760232465,
+  "abstain_retrieval": false,
+  "jawaban": null,
+  "bukti": [
+   "MAN-OEM-VRM-07 Rev.1 / 7.4 Batas setting",
+   "KEB-K3-005 Rev.2 / Ketentuan",
+   "MAN-OEM-VRM-07 Rev.1 / 7.2 Penyebab umum",
+   "GDL-KLN-02 Rev.2 / Tindakan bila hot spot"
+  ],
+  "prompt_file": "prompt_S3b.txt",
+  "bukti_v2": [
+   "MAN-OEM-VRM-07 Rev.1 / 7.4 Batas setting",
+   "KEB-K3-005 Rev.2 / Ketentuan",
+   "MAN-OEM-VRM-07 Rev.1 / 7.2 Penyebab umum",
+   "GDL-KLN-02 Rev.2 / Tindakan bila hot spot"
+  ],
+  "bukti_v3": [
+   "MAN-OEM-VRM-07 Rev.1 / 7.4 Batas setting",
+   "KEB-K3-005 Rev.2 / Ketentuan",
+   "MAN-OEM-VRM-07 Rev.1 / 7.2 Penyebab umum",
+   "GDL-KLN-02 Rev.2 / Tindakan bila hot spot"
+  ]
+ },
+ "S3c": {
+  "pertanyaan": "Berapa harga semen curah per ton bulan ini?",
+  "peran": "teknisi",
+  "relevansi_maks": 0.09090964374398514,
+  "abstain_retrieval": true,
+  "jawaban": "Informasi belum ditemukan di dokumen resmi. Silakan eskalasi ke engineer.",
+  "bukti": [],
+  "bukti_v2": [],
+  "bukti_v3": []
+ }
+}

@@ -1,0 +1,27 @@
+name: Simulasi RELIA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["relia/**"]
+jobs:
+  simulasi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Pasang paket (tanpa API key)
+        run: |
+          pip install -r requirements.txt
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Unduh data sensor SKAB
+        run: git clone --depth 1 https://github.com/waico/SKAB.git
+      - name: Benchmark deteksi anomali
+        working-directory: relia
+        run: python benchmark_anomaly.py ../SKAB/data | tee hasil/benchmark_actions.txt
+      - name: Evaluasi retrieval + generator lokal + guardrail
+        working-directory: relia
+        run: python run_simulation.py | tee hasil/simulasi_actions.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: hasil-simulasi-relia, path: relia/hasil}
