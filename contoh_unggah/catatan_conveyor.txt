@@ -1,0 +1,5 @@
+Catatan inspeksi conveyor 2B.
+
+Belt conveyor 2B mengalami misalignment pada sisi tail pulley. Periksa tracking roller dan tension belt sebelum start.
+
+Temuan: idler nomor 14 macet, perlu diganti.

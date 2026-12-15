@@ -111,9 +111,17 @@ details summary{cursor:pointer;color:var(--mute);margin:8px 0}
   </div>
   <div class="box">
    <h3>Alarm</h3><div id="alarminfo" class="small"></div>
-   <h3 style="margin-top:14px">Sinyal kontributor (VAE)</h3><div id="contrib"></div>
+   <h3 style="margin-top:14px">Sinyal kontributor</h3><div id="contrib"></div>
    <button class="go" id="send" style="margin-top:14px;width:100%">Kirim alarm ke RELIA</button>
   </div>
+ </div>
+ <div class="box" style="margin-top:18px">
+  <h3>Unggah data sensor sendiri (CSV)</h3>
+  <p class="small">Kolom angka dipakai sebagai sinyal; kolom bernama <code>datetime/time/timestamp</code> diabaikan, dan kolom <code>anomaly</code> atau <code>label</code> (0/1), bila ada, dipakai untuk menghitung recall dan alarm palsu. Pemisah koma atau titik koma. Di browser dipakai detektor <b>PCA T²+Q</b>; VAE dan Isolation Forest tersedia di versi Python (<code>app.py</code>). Data diproses di browser ini saja.</p>
+  <div class="row"><input type="file" id="csvfile" accept=".csv,text/csv" style="flex:1 1 260px">
+   <label class="small" style="display:flex;gap:6px;align-items:center;margin:0">baris latih normal <input type="number" id="ntrain" min="20" value="400" style="width:110px"></label>
+   <button class="go" id="csvup">Hitung skor anomali</button></div>
+  <p class="small" id="csvstat" role="status" style="margin-top:8px"></p>
  </div>
 </div></section>
 
@@ -141,7 +149,28 @@ th{color:var(--mute);font-size:13.5px}
 
 <section class="panel" id="p-kb"><div class="w">
  <h2>Basis pengetahuan contoh</h2>
- <p class="small">Sembilan dokumen contoh dengan metadata. SOP-PML-001 Rev.2 berstatus kedaluwarsa dan RCA-2024-009 hanya untuk engineer, untuk menguji filter.</p>
+ <p class="small">Awalnya berisi sembilan dokumen contoh (SOP-PML-001 Rev.2 berstatus kedaluwarsa dan RCA-2024-009 hanya untuk engineer, untuk menguji filter). Anda dapat mengunggah dokumen sendiri; berkas hanya diproses di browser ini dan tidak dikirim ke mana pun.</p>
+ <div class="box" style="margin:12px 0 16px">
+  <h3>Unggah dokumen</h3>
+  <p class="small">Format: <code>.md</code>, <code>.txt</code>, atau <code>.pdf</code> berteks (PDF memerlukan internet untuk memuat pustaka pembacanya; PDF hasil pindaian perlu OCR dulu). Header metadata opsional di awal berkas:</p>
+  <pre>---
+id: SOP-PML-020
+judul: SOP Penggantian Liner Cement Mill
+revisi: 2
+tanggal_efektif: 2026-01-15
+status: berlaku
+akses: teknisi
+---
+# Langkah 1. Persiapan
+...</pre>
+  <p class="small">Tanpa header, nama berkas menjadi ID; tanpa heading <code>#</code>, teks dibagi per paragraf.</p>
+  <div class="row"><input type="file" id="kbfiles" multiple accept=".md,.txt,.pdf,text/plain,text/markdown,application/pdf" style="flex:1 1 260px">
+   <select id="kbakses" style="flex:0 1 200px" aria-label="Akses minimal bawaan"><option value="teknisi" selected>akses bawaan: teknisi</option><option value="kontraktor">akses bawaan: kontraktor</option><option value="planner">akses bawaan: planner</option><option value="engineer">akses bawaan: engineer</option><option value="manajer">akses bawaan: manajer</option></select>
+   <select id="kbmode" style="flex:0 1 220px" aria-label="Mode unggah"><option value="tambah">tambahkan ke dokumen yang ada</option><option value="ganti">ganti semua dokumen</option></select></div>
+  <div class="row" style="margin-top:10px"><button class="go" id="kbup">Unggah &amp; indeks</button><button id="kbreset">Kembalikan dokumen contoh</button></div>
+  <p class="small" id="kbstat" role="status" style="margin-top:8px"></p>
+ </div>
+ <p class="small" id="kbcount"></p>
  <div id="kblist"></div>
 </div></section>
 
@@ -149,7 +178,7 @@ th{color:var(--mute);font-size:13.5px}
  <h2>Menjalankan di luar platform ini</h2>
  <h3 style="margin-top:16px">A. Website ini (tanpa instalasi)</h3>
  <ol><li>Simpan berkas <code>index.html</code> lalu buka dengan browser (Chrome, Edge, Firefox). Tidak perlu internet kecuali untuk huruf tampilan.</li>
- <li>Atau publikasikan gratis lewat <b>GitHub Pages</b>: unggah repositori RELIA, aktifkan Settings → Pages → Source: GitHub Actions. Alamatnya: <a href="https://hendrabayu-hub.github.io/relia-prototipe/">hendrabayu-hub.github.io/relia-prototipe</a>; kode: <a href="https://github.com/hendrabayu-hub/relia-prototipe">github.com/hendrabayu-hub/relia-prototipe</a>.</li></ol>
+ <li>Atau publikasikan gratis lewat <b>GitHub Pages</b>: unggah repositori RELIA, aktifkan Settings → Pages → Source: GitHub Actions. Alamatnya menjadi <code>https://&lt;username&gt;.github.io/&lt;repo&gt;/</code>.</li></ol>
  <h3 style="margin-top:16px">B. Prototipe Python (lokal, GitHub Codespaces, atau GitHub Actions)</h3>
  <pre>pip install -r requirements.txt
 pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -180,31 +209,33 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.dataset.p==='anom')drawChart();});
 
 // ---------- KB + chunking (port relia_rag.py)
-const DOCS=JSON.parse($('kbdata').textContent);
+const DOCS0=JSON.parse($('kbdata').textContent);let DOCS=DOCS0.slice();
 const ROLE={kontraktor:0,teknisi:1,planner:2,engineer:3,manajer:4};
 const SYN={"raw mill":"VRM vertical raw mill 6R1","6r1":"VRM vertical raw mill","tanur":"kiln rotary kiln","kiln":"rotary kiln tanur putar shell","cement mill":"tube mill CM","pompa":"pump pompa air sirkulasi","pump":"pompa","loto":"isolasi energi gembok lock-out tag-out"};
 const SAFE=["isolasi","gembok","loto","tekanan","confined","ruang terbatas","energi nol","rack-out"];
 const ABSTAIN="Informasi belum ditemukan di dokumen resmi.";
-const CH=[];
-for(const d of DOCS){const parts=("\n"+d.body.trim()).split(/\n(?=# )/);
- for(let p of parts){p=p.trim();if(!p)continue;const i=p.indexOf("\n");const head=(i<0?p:p.slice(0,i)).replace(/^#+\s*/,"").trim();const text=i<0?"":p.slice(i+1).trim();
-  CH.push({doc_id:d.id,judul:d.judul,revisi:d.revisi,tanggal_efektif:d.tanggal_efektif,status:d.status,akses:ROLE[d.akses],bagian:head,text,peralatan:d.peralatan||""});}}
 const repr=c=>`${c.judul}. ${c.bagian}. ${c.peralatan}. ${c.text}`;
 const tok=t=>t.toLowerCase().match(/[a-z0-9]+/g)||[];
-// BM25Okapi (k1 1.5, b .75, epsilon .25) seperti rank_bm25
-const corpus=CH.map(repr),toks=corpus.map(tok),N=toks.length,avgdl=toks.reduce((a,t)=>a+t.length,0)/N;
-const tfs=toks.map(t=>{const m={};t.forEach(w=>m[w]=(m[w]||0)+1);return m});
-const dfm={};tfs.forEach(m=>Object.keys(m).forEach(w=>dfm[w]=(dfm[w]||0)+1));
-const idf={};let idfsum=0,neg=[];for(const w in dfm){idf[w]=Math.log((N-dfm[w]+.5)/(dfm[w]+.5));idfsum+=idf[w];if(idf[w]<0)neg.push(w)}
-const eps=.25*idfsum/Object.keys(idf).length;neg.forEach(w=>idf[w]=eps);
-function bm25(q){const qt=tok(q);return tfs.map((m,i)=>{let s=0;for(const w of qt){const f=m[w]||0;if(!f)continue;s+=(idf[w]||0)*f*2.5/(f+1.5*(.25+.75*toks[i].length/avgdl))}return s})}
-// TF-IDF char_wb 3-5, sublinear, smooth idf, l2 (seperti scikit-learn)
 function grams(t){const out=[];for(const w0 of t.toLowerCase().split(/\s+/).filter(Boolean)){const w=" "+w0+" ";for(let n=3;n<=5;n++){let o=0;out.push(w.slice(o,o+n));while(o+n<w.length){o++;out.push(w.slice(o,o+n))}if(o===0)break}}return out}
-const gcount=corpus.map(t=>{const m={};grams(t).forEach(g=>m[g]=(m[g]||0)+1);return m});
-const gdf={};gcount.forEach(m=>Object.keys(m).forEach(g=>gdf[g]=(gdf[g]||0)+1));
-const gidf={};for(const g in gdf)gidf[g]=Math.log((1+N)/(1+gdf[g]))+1;
+let CH,N,toks,tfs,avgdl,idf,gidf,DV;
 function vec(m){const v={};let n=0;for(const g in m){if(!(g in gidf))continue;const x=(1+Math.log(m[g]))*gidf[g];v[g]=x;n+=x*x}n=Math.sqrt(n)||1;for(const g in v)v[g]/=n;return v}
-const DV=gcount.map(vec);
+function buildIndex(docs){
+ CH=[];for(const d of docs){const parts=("\n"+d.body.trim()).split(/\n(?=# )/);
+  for(let p of parts){p=p.trim();if(!p)continue;const i=p.indexOf("\n");const head=(i<0?p:p.slice(0,i)).replace(/^#+\s*/,"").trim();const text=i<0?"":p.slice(i+1).trim();
+   CH.push({doc_id:d.id,judul:d.judul,revisi:d.revisi,tanggal_efektif:d.tanggal_efektif,status:d.status,akses:ROLE[d.akses]??1,bagian:head,text,peralatan:d.peralatan||""});}}
+ // BM25Okapi (k1 1.5, b .75, epsilon .25) seperti rank_bm25
+ const corpus=CH.map(repr);toks=corpus.map(tok);N=toks.length;avgdl=toks.reduce((a,t)=>a+t.length,0)/Math.max(1,N);
+ tfs=toks.map(t=>{const m={};t.forEach(w=>m[w]=(m[w]||0)+1);return m});
+ const dfm={};tfs.forEach(m=>Object.keys(m).forEach(w=>dfm[w]=(dfm[w]||0)+1));
+ idf={};let idfsum=0;const neg=[];for(const w in dfm){idf[w]=Math.log((N-dfm[w]+.5)/(dfm[w]+.5));idfsum+=idf[w];if(idf[w]<0)neg.push(w)}
+ const eps=.25*idfsum/Math.max(1,Object.keys(idf).length);neg.forEach(w=>idf[w]=eps);
+ // TF-IDF char_wb 3-5, sublinear, smooth idf, l2 (seperti scikit-learn)
+ const gcount=corpus.map(t=>{const m={};grams(t).forEach(g=>m[g]=(m[g]||0)+1);return m});
+ const gdf={};gcount.forEach(m=>Object.keys(m).forEach(g=>gdf[g]=(gdf[g]||0)+1));
+ gidf={};for(const g in gdf)gidf[g]=Math.log((1+N)/(1+gdf[g]))+1;
+ DV=gcount.map(vec);}
+buildIndex(DOCS);
+function bm25(q){const qt=tok(q);return tfs.map((m,i)=>{let s=0;for(const w of qt){const f=m[w]||0;if(!f)continue;s+=(idf[w]||0)*f*2.5/(f+1.5*(.25+.75*toks[i].length/avgdl))}return s})}
 function tfidf(q){const m={};grams(q).forEach(g=>m[g]=(m[g]||0)+1);const qv=vec(m);return DV.map(d=>{let s=0;for(const g in qv)if(d[g])s+=d[g]*qv[g];return s})}
 const order=a=>a.map((v,i)=>[v,i]).sort((x,y)=>y[0]-x[0]||x[1]-y[1]).map(x=>x[1]);
 function search(query,role,k=4){
@@ -303,38 +334,99 @@ $('run').addEventListener('click',async()=>{
 $('copyp').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('prompt').textContent);e.target.textContent='Tersalin'}catch(_){e.target.textContent='Pilih teks lalu salin manual'}});
 
 // ---------- KB list
-$('kblist').innerHTML=DOCS.map(d=>`<div class="ev"><b>${esc(d.id)} Rev.${esc(d.revisi)}</b> — ${esc(d.judul)}<div class="m">status ${esc(d.status)} · akses minimal ${esc(d.akses)} · berlaku ${esc(d.tanggal_efektif)} · area ${esc(d.area)}</div><details><summary>Isi dokumen</summary><pre>${esc(d.body)}</pre></details></div>`).join('');
+function renderKB(){$('kbcount').textContent=`${DOCS.length} dokumen · ${CH.length} chunk terindeks`+(DOCS.some(d=>d.unggahan)?' (termasuk unggahan)':' (dokumen contoh)');
+ $('kblist').innerHTML=DOCS.map(d=>`<div class="ev"><b>${esc(d.id)} Rev.${esc(d.revisi)}</b> — ${esc(d.judul)}${d.unggahan?' <span class="pill warn">unggahan</span>':''}<div class="m">status ${esc(d.status)} · akses minimal ${esc(d.akses)} · berlaku ${esc(d.tanggal_efektif)} · area ${esc(d.area||'-')}</div><details><summary>Isi dokumen</summary><pre>${esc(d.body)}</pre></details></div>`).join('');}
+renderKB();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function parseDoc(name,text,akses){
+ text=text.replace(/\r\n?/g,"\n");const base=name.replace(/\.[^.]+$/,"");let meta={},body=text;
+ const m=text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+ if(m){m[1].split("\n").forEach(l=>{const k=l.indexOf(":");if(k>0)meta[l.slice(0,k).trim()]=l.slice(k+1).trim()});body=m[2]}
+ if(!/^# /m.test(body)){ // tanpa heading: bagi per paragraf (maks ~120 kata per bagian)
+  const paras=body.split(/\n\s*\n/).map(p=>p.replace(/\s+/g," ").trim()).filter(Boolean);const secs=[];let cur="";
+  for(const p of paras){if((cur+" "+p).split(" ").length>120&&cur){secs.push(cur);cur=p}else cur=(cur?cur+" ":"")+p}if(cur)secs.push(cur);
+  body=secs.map((t,i)=>`# Bagian ${i+1}\n${t}`).join("\n\n")}
+ return {id:meta.id||base,judul:meta.judul||base,revisi:meta.revisi||"1",tanggal_efektif:meta.tanggal_efektif||today(),status:meta.status||"berlaku",area:meta.area||"-",peralatan:meta.peralatan||"",akses:meta.akses&&meta.akses in ROLE?meta.akses:akses,body,unggahan:true}}
+let pdfjsReady=null;
+// pdf.js (Apache-2.0): salinan lokal di vendor/ (GitHub Pages / repo), cadangan dari cdnjs
+const PDFJS_SRC=["vendor/","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/"];
+function loadPdfJs(){if(pdfjsReady)return pdfjsReady;pdfjsReady=(async()=>{for(const base of PDFJS_SRC){try{await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=base+"pdf.min.js";sc.onload=ok;sc.onerror=()=>{sc.remove();no()};document.head.appendChild(sc)});
+  if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+"pdf.worker.min.js";return window.pdfjsLib}}catch(e){}}
+  pdfjsReady=null;throw new Error("pustaka pembaca PDF tidak dapat dimuat (simpan folder vendor/ di samping index.html, atau sambungkan internet)")})();return pdfjsReady}
+async function pdfText(file){const lib=await loadPdfJs();const pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+ for(let p=1;p<=pdf.numPages;p++){const c=await (await pdf.getPage(p)).getTextContent();const t=c.items.map(i=>i.str).join(" ").replace(/\s+/g," ").trim();if(t)out.push(`# Halaman ${p}\n${t}`)}return out.join("\n\n")}
+$('kbup').addEventListener('click',async()=>{const files=[...$('kbfiles').files];if(!files.length){$('kbstat').textContent='Pilih berkas terlebih dahulu.';return}
+ const akses=$('kbakses').value,got=[],err=[];$('kbstat').textContent='Membaca berkas…';
+ for(const f of files){try{let txt;if(/\.pdf$/i.test(f.name)){const body=await pdfText(f);txt=body}else txt=await f.text();
+   if(!txt.trim())throw new Error('tidak ada teks (PDF hasil pindaian perlu OCR)');got.push(parseDoc(f.name,txt,akses))}catch(e){err.push(f.name+': '+(e.message||e))}}
+ if(got.length){const ids=new Set(got.map(d=>d.id+'|'+d.revisi));DOCS=($('kbmode').value==='ganti'?[]:DOCS.filter(d=>!ids.has(d.id+'|'+d.revisi))).concat(got);buildIndex(DOCS);renderKB();if(last)doRetrieval()}
+ $('kbstat').textContent=`${got.length} dokumen diindeks.`+(err.length?' Gagal: '+err.join('; '):'')+' Uji 12 soal di tab Evaluasi hanya berlaku untuk dokumen contoh.'});
+$('kbreset').addEventListener('click',()=>{DOCS=DOCS0.slice();buildIndex(DOCS);renderKB();$('kbstat').textContent='Basis pengetahuan dikembalikan ke dokumen contoh.'});
 
 // ---------- anomali
 const AN=JSON.parse($('andata').textContent);const SIG=["Accelerometer1RMS","Accelerometer2RMS","Current","Pressure","Temperature","Thermocouple","Voltage","Volume Flow RateRMS"];
 const SIGID={"Accelerometer1RMS":"Vibrasi 1","Accelerometer2RMS":"Vibrasi 2","Current":"Arus motor","Pressure":"Tekanan","Temperature":"Suhu motor","Thermocouple":"Suhu fluida","Voltage":"Tegangan","Volume Flow RateRMS":"Debit"};
 $('file').innerHTML=Object.entries(AN).map(([k,v])=>`<option value="${esc(k)}">${esc(v.label)}</option>`).join('');
 let curAlarm=null;
-function firstAlarm(s,y){let run=0;for(let i=400;i<s.length;i++){run=s[i]>1?run+1:0;if(run>=5)return i}return -1}
+function firstAlarm(s,y,tr=400){let run=0;for(let i=tr;i<s.length;i++){run=s[i]>1?run+1:0;if(run>=5)return i}return -1}
+const sigName=(f,k)=>{const n=(f.signals||SIG)[k];return SIGID[n]||n};
 function drawChart(){
- const svg=$('chart');const W=svg.clientWidth||600,H=320,pl=40,pr=10,pt=10,pb=28;const f=AN[$('file').value],det=$('det').value,s=f.scores[det],y=f.y,n=s.length;
- const ymax=Math.max(3,Math.min(8,Math.max(...s.slice(400))*1.05));const X=i=>pl+(W-pl-pr)*i/(n-1),Y=v=>pt+(H-pt-pb)*(1-Math.min(v,ymax)/ymax);
- let g=`<rect x="${X(0)}" y="${pt}" width="${X(400)-X(0)}" height="${H-pt-pb}" fill="#2a3870" opacity=".55"/>`;
+ const svg=$('chart');const W=svg.clientWidth||600,H=320,pl=40,pr=10,pt=10,pb=28;const f=AN[$('file').value];if(!(($('det').value) in f.scores))$('det').value=Object.keys(f.scores)[0];[...$('det').options].forEach(o=>o.disabled=!(o.value in f.scores));const det=$('det').value,s=f.scores[det],y=f.y,n=s.length,TR=f.train||400,hasLab=y.some(Boolean);
+ const ymax=Math.max(3,Math.min(8,Math.max(...s.slice(TR))*1.05));const X=i=>pl+(W-pl-pr)*i/(n-1),Y=v=>pt+(H-pt-pb)*(1-Math.min(v,ymax)/ymax);
+ let g=`<rect x="${X(0)}" y="${pt}" width="${X(TR)-X(0)}" height="${H-pt-pb}" fill="#2a3870" opacity=".55"/>`;
  let i=0;while(i<n){if(y[i]){let j=i;while(j<n&&y[j])j++;g+=`<rect x="${X(i)}" y="${pt}" width="${Math.max(1,X(j-1)-X(i))}" height="${H-pt-pb}" fill="rgba(232,69,44,.28)"/>`;i=j}else i++}
  for(let t=0;t<=ymax;t+=ymax>5?2:1)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#2a3870"/><text x="${pl-6}" y="${Y(t)+4}" fill="#aeb6d6" font-size="11" text-anchor="end">${t}</text>`;
  g+=`<polyline fill="none" stroke="#4fc1c6" stroke-width="1.3" points="${s.map((v,k)=>X(k).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
  g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(1)}" y2="${Y(1)}" stroke="#f7e463" stroke-dasharray="5 4"/>`;
- const a=firstAlarm(s,y);if(a>=0)g+=`<line x1="${X(a)}" x2="${X(a)}" y1="${pt}" y2="${H-pb}" stroke="#fff" stroke-width="2"/><text x="${Math.min(X(a)+4,W-90)}" y="${pt+14}" fill="#fff" font-size="12">alarm pertama</text>`;
- g+=`<text x="${pl}" y="${H-8}" fill="#aeb6d6" font-size="11">titik waktu (1 detik) →</text><text x="${W-pr}" y="${H-8}" fill="#aeb6d6" font-size="11" text-anchor="end">${n} titik</text>`;
+ const a=firstAlarm(s,y,TR);if(a>=0)g+=`<line x1="${X(a)}" x2="${X(a)}" y1="${pt}" y2="${H-pb}" stroke="#fff" stroke-width="2"/><text x="${Math.min(X(a)+4,W-90)}" y="${pt+14}" fill="#fff" font-size="12">alarm pertama</text>`;
+ g+=`<text x="${pl}" y="${H-8}" fill="#aeb6d6" font-size="11">titik waktu →</text><text x="${W-pr}" y="${H-8}" fill="#aeb6d6" font-size="11" text-anchor="end">${n} titik</text>`;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
- const yte=y.slice(400),p=s.slice(400).map(v=>v>1);const tp=p.filter((v,k)=>v&&yte[k]).length,fp=p.filter((v,k)=>v&&!yte[k]).length,P=yte.filter(Boolean).length,Nn=yte.length-P;
+ const yte=y.slice(TR),p=s.slice(TR).map(v=>v>1);const tp=p.filter((v,k)=>v&&yte[k]).length,fp=p.filter((v,k)=>v&&!yte[k]).length,P=yte.filter(Boolean).length,Nn=yte.length-P;
  const first=y.indexOf(1);
- let info=`Recall berkas ini: <b>${(100*tp/Math.max(1,P)).toFixed(0)}%</b> · alarm palsu: <b>${(100*fp/Math.max(1,Nn)).toFixed(0)}%</b><br>`;
+ let info=hasLab?`Recall berkas ini: <b>${(100*tp/Math.max(1,P)).toFixed(0)}%</b> · alarm palsu: <b>${(100*fp/Math.max(1,Nn)).toFixed(0)}%</b><br>`:`Tanpa label: titik di atas ambang setelah data latih <b>${(100*p.filter(Boolean).length/Math.max(1,p.length)).toFixed(0)}%</b><br>`;
  if(a<0)info+='Tidak ada alarm 5 titik berturut-turut setelah data latih.';
- else{const d=a-first;info+=`Alarm pertama di titik ${a} (${d>=0?d+' detik setelah':(-d)+' detik sebelum'} awal anomali berlabel)${d<0?' → <b>alarm palsu</b> menurut label.':'.'}`}
+ else if(!hasLab)info+=`Alarm pertama di titik ${a}.`;else{const d=a-first;info+=`Alarm pertama di titik ${a} (${d>=0?d+' titik setelah':(-d)+' titik sebelum'} awal anomali berlabel)${d<0?' → <b>alarm palsu</b> menurut label.':'.'}`}
  $('alarminfo').innerHTML=info;
- const cidx=a>=0?a:first;const c=f.contrib.slice(Math.max(0,cidx-4),cidx+1).reduce((acc,r)=>r.map((v,k)=>(acc[k]||0)+v/5),[]);
+ const cidx=a>=0?a:(first>=0?first:n-1);const c=f.contrib.slice(Math.max(0,cidx-4),cidx+1).reduce((acc,r)=>r.map((v,k)=>(acc[k]||0)+v/5),[]);
  const top=c.map((v,k)=>[v,k]).sort((x,y)=>y[0]-x[0]);
- $('contrib').innerHTML=top.map(([v,k])=>`<div class="cbar"><span style="background:none;height:auto">${esc(SIGID[SIG[k]])}</span><span style="width:${Math.max(2,v)}%"></span><span>${v.toFixed(1)}%</span></div>`).join('');
- curAlarm={detektor:det,berkas:$('file').value,titik:a,skor_per_ambang:a>=0?+s[a].toFixed(2):null,sinyal_kontributor_VAE:top.slice(0,3).map(([v,k])=>[SIGID[SIG[k]],+v.toFixed(1)])};}
+ $('contrib').innerHTML=top.map(([v,k])=>`<div class="cbar"><span style="background:none;height:auto">${esc(sigName(f,k))}</span><span style="width:${Math.max(2,v)}%"></span><span>${v.toFixed(1)}%</span></div>`).join('');
+ curAlarm={detektor:det,berkas:$('file').value,titik:a,skor_per_ambang:a>=0?+s[a].toFixed(2):null,sinyal_kontributor:top.slice(0,3).map(([v,k])=>[sigName(f,k),+v.toFixed(1)])};}
+// ---------- unggah CSV + PCA T²+Q (port relia_anomaly.PCADetector)
+function pctl(a,p){const b=[...a].sort((x,y)=>x-y),h=(b.length-1)*p/100,l=Math.floor(h);return b[l]+(b[Math.min(l+1,b.length-1)]-b[l])*(h-l)}
+function jacobi(A){const n=A.length,V=A.map((r,i)=>r.map((_,j)=>+(i===j))),a=A.map(r=>r.slice());
+ for(let sw=0;sw<100;sw++){let off=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)off+=a[i][j]**2;if(off<1e-20)break;
+  for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(a[p][q])<1e-15)continue;const th=(a[q][q]-a[p][p])/(2*a[p][q]),t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),sn=t*c;
+   for(let k=0;k<n;k++){const akp=a[k][p],akq=a[k][q];a[k][p]=c*akp-sn*akq;a[k][q]=sn*akp+c*akq}
+   for(let k=0;k<n;k++){const apk=a[p][k],aqk=a[q][k];a[p][k]=c*apk-sn*aqk;a[q][k]=sn*apk+c*aqk}
+   for(let k=0;k<n;k++){const vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-sn*vkq;V[k][q]=sn*vkp+c*vkq}}}
+ const ev=a.map((r,i)=>r[i]),ord=ev.map((v,i)=>i).sort((x,y)=>ev[y]-ev[x]);return {val:ord.map(i=>ev[i]),vec:ord.map(i=>V.map(r=>r[i]))}}
+function pcaScores(X,tr,varKeep=.85){
+ const d=X[0].length,T=X.slice(0,tr),mu=Array(d).fill(0),sd=Array(d).fill(0);
+ T.forEach(r=>r.forEach((v,j)=>mu[j]+=v/tr));T.forEach(r=>r.forEach((v,j)=>sd[j]+=(v-mu[j])**2/tr));const sg=sd.map(v=>Math.sqrt(v)+1e-9);
+ const Z=X.map(r=>r.map((v,j)=>(v-mu[j])/sg[j])),ZT=Z.slice(0,tr),m2=Array(d).fill(0);ZT.forEach(r=>r.forEach((v,j)=>m2[j]+=v/tr));
+ const C=Array.from({length:d},()=>Array(d).fill(0));ZT.forEach(r=>{for(let i=0;i<d;i++)for(let j=i;j<d;j++)C[i][j]+=(r[i]-m2[i])*(r[j]-m2[j])/(tr-1)});for(let i=0;i<d;i++)for(let j=0;j<i;j++)C[i][j]=C[j][i];
+ const {val,vec:V}=jacobi(C),tot=val.reduce((a,b)=>a+Math.max(b,0),0);let k=0,cum=0;while(k<d){cum+=Math.max(val[k],0)/tot;k++;if(cum>varKeep)break}
+ const raw=Z.map(r=>{const c=r.map((v,j)=>v-m2[j]);const t=V.slice(0,k).map(v=>v.reduce((a,x,j)=>a+x*c[j],0));const rec=c.map((_,j)=>t.reduce((a,tt,q)=>a+tt*V[q][j],0));
+  const res=c.map((v,j)=>(v-rec[j])**2);return {t2:t.reduce((a,tt,q)=>a+tt*tt/val[q],0),q:res.reduce((a,b)=>a+b,0),res}});
+ const ut=pctl(raw.slice(0,tr).map(r=>r.t2),99),uq=pctl(raw.slice(0,tr).map(r=>r.q),99);
+ return {score:raw.map(r=>Math.max(r.t2/ut,r.q/uq)),contrib:raw.map(r=>{const s=r.res.reduce((a,b)=>a+b,0)||1;return r.res.map(v=>100*v/s)}),k}}
+function parseCSV(txt){const lines=txt.replace(/\r/g,"").split("\n").filter(l=>l.trim());const sep=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?";":",";
+ const head=lines[0].split(sep).map(h=>h.trim().replace(/^"|"$/g,""));const rows=lines.slice(1,20001).map(l=>l.split(sep));
+ const skip=/^(datetime|date|time|timestamp|waktu|tanggal|changepoint)$/i,lab=head.findIndex(h=>/^(anomaly|label)$/i.test(h));
+ const cols=head.map((h,j)=>j).filter(j=>j!==lab&&!skip.test(head[j])&&rows.filter(r=>r[j]!==undefined&&r[j].trim()!==""&&!isNaN(+r[j].replace(",","."))).length>=.95*rows.length);
+ const X=[],y=[];rows.forEach(r=>{const v=cols.map(j=>+String(r[j]).replace(",","."));if(v.every(Number.isFinite)){X.push(v);y.push(lab>=0?+(+r[lab]>0):0)}});
+ return {X,y,signals:cols.map(j=>head[j]),hasLabel:lab>=0}}
+$('csvup').addEventListener('click',async()=>{const f=$('csvfile').files[0];if(!f){$('csvstat').textContent='Pilih berkas CSV terlebih dahulu.';return}
+ try{const {X,y,signals,hasLabel}=parseCSV(await f.text());const tr=Math.min(+$('ntrain').value||400,Math.floor(X.length*.8));
+  if(signals.length<2||X.length<60)throw new Error('perlu minimal 2 kolom angka dan 60 baris');if(tr<20)throw new Error('baris latih terlalu sedikit');
+  const r=pcaScores(X,tr);const key='unggahan:'+f.name;AN[key]={label:'Unggahan: '+f.name+' (PCA)',y,train:tr,signals,scores:{"PCA T²+Q":r.score},contrib:r.contrib};
+  if(![...$('file').options].some(o=>o.value===key))$('file').insertAdjacentHTML('beforeend',`<option value="${esc(key)}">${esc(AN[key].label)}</option>`);
+  $('file').value=key;$('det').value="PCA T²+Q";drawChart();
+  $('csvstat').textContent=`${X.length} baris, ${signals.length} sinyal (${signals.join(', ')}), ${tr} baris latih, ${r.k} komponen PCA (85% varians)${hasLabel?', label ditemukan':', tanpa label'}.`}
+ catch(e){$('csvstat').textContent='Gagal: '+(e.message||e)}});
 $('file').addEventListener('change',drawChart);$('det').addEventListener('change',drawChart);
 const ro=new ResizeObserver(()=>{if($('p-anom').classList.contains('on'))drawChart()});ro.observe($('chart'));
-$('send').addEventListener('click',()=>{drawChart();$('alarm').value=JSON.stringify({peralatan:"pompa air sirkulasi (analog testbed SKAB)",...curAlarm});$('role').value='engineer';$('cot').checked=true;
+$('send').addEventListener('click',()=>{drawChart();$('alarm').value=JSON.stringify({peralatan:AN[$('file').value].label,...curAlarm});$('role').value='engineer';$('cot').checked=true;
  $('q').value='Alarm anomali pompa air sirkulasi: sinyal kontributor menyimpang dari pola normal. Susun hipotesis penyebab dan pemeriksaan yang diperlukan.';
  document.querySelector('#tabs button[data-p=ask]').click();doRetrieval();$('answer').textContent='Alarm sudah dimuat. Tekan "Tanya RELIA".';});
 

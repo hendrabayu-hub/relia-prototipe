@@ -22,14 +22,45 @@ ABSTAIN_MSG = "Informasi belum ditemukan di dokumen resmi."
 
 
 # ---------------------------------------------------------------- indexing
+def parse_doc(name, text, akses="teknisi"):
+    """Dokumen .md/.txt: header metadata (--- ... ---) opsional. Tanpa header, nama berkas
+    menjadi ID; tanpa heading '#', teks dibagi per paragraf (maks ~120 kata per bagian)."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    base = os.path.splitext(os.path.basename(name))[0]
+    meta, body = {}, text
+    m = re.match(r"---\n(.*?)\n---\n(.*)", text, re.S)
+    if m:
+        meta = {k.strip(): v.strip() for k, _, v in (l.partition(":") for l in m.group(1).splitlines()) if v}
+        body = m.group(2)
+    if not re.search(r"^# ", body, re.M):
+        paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", body)]
+        secs, cur = [], ""
+        for p in filter(None, paras):
+            if cur and len((cur + " " + p).split()) > 120:
+                secs.append(cur); cur = p
+            else:
+                cur = (cur + " " + p).strip()
+        if cur:
+            secs.append(cur)
+        body = "\n\n".join(f"# Bagian {i + 1}\n{t}" for i, t in enumerate(secs))
+    return {"id": meta.get("id", base), "judul": meta.get("judul", base), "revisi": meta.get("revisi", "1"),
+            "tanggal_efektif": meta.get("tanggal_efektif", datetime.date.today().isoformat()),
+            "status": meta.get("status", "berlaku"), "area": meta.get("area", "-"),
+            "peralatan": meta.get("peralatan", ""),
+            "akses": meta["akses"] if meta.get("akses") in ROLE_LEVEL else akses,
+            "file": os.path.basename(name), "body": body}
+
+
+def pdf_text(data):
+    """Teks PDF per halaman (perlu paket pypdf; PDF hasil pindaian perlu OCR dulu)."""
+    import io
+    from pypdf import PdfReader
+    pages = [re.sub(r"\s+", " ", p.extract_text() or "").strip() for p in PdfReader(io.BytesIO(data)).pages]
+    return "\n\n".join(f"# Halaman {i + 1}\n{t}" for i, t in enumerate(pages) if t)
+
+
 def load_docs(folder):
-    docs = []
-    for path in sorted(glob.glob(os.path.join(folder, "*.md"))):
-        txt = open(path, encoding="utf-8").read()
-        m = re.match(r"---\n(.*?)\n---\n(.*)", txt, re.S)
-        meta = dict(l.split(": ", 1) for l in m.group(1).splitlines())
-        docs.append({**meta, "file": os.path.basename(path), "body": m.group(2)})
-    return docs  # PDF: ganti pembaca ini dengan pypdf + OCR, metadata dari daftar dokumen
+    return [parse_doc(p, open(p, encoding="utf-8").read()) for p in sorted(glob.glob(os.path.join(folder, "*.md")))]
 
 
 def chunk(doc):
@@ -49,8 +80,9 @@ def chunk(doc):
 
 
 class Index:
-    def __init__(self, folder, use_neural=False):
-        self.chunks = [c for d in load_docs(folder) for c in chunk(d)]
+    def __init__(self, folder=None, use_neural=False, docs=None):
+        self.docs = docs if docs is not None else load_docs(folder)
+        self.chunks = [c for d in self.docs for c in chunk(d)]
         corpus = [self._repr(c) for c in self.chunks]
         self.bm25 = BM25Okapi([self._tok(t) for t in corpus])
         self.tfidf = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)

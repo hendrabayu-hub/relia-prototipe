@@ -47,6 +47,29 @@ export RELIA_MODE=ollama                      # untuk versi Python
 ```
 Bila Ollama tidak berjalan, RELIA otomatis kembali ke generator ekstraktif.
 
+## Unggah dokumen dan data sensor sendiri
+* **Website**, tab *Basis pengetahuan*: unggah `.md`, `.txt` atau `.pdf` berteks (pembaca PDF memakai
+  pdf.js di `docs/vendor/`). Header metadata opsional:
+  ```
+  ---
+  id: SOP-PML-020
+  judul: SOP Penggantian Liner Cement Mill
+  revisi: 1
+  tanggal_efektif: 2026-01-15
+  status: berlaku
+  akses: teknisi
+  ---
+  # Langkah 1. Persiapan
+  ...
+  ```
+  Tanpa header, nama berkas menjadi ID; tanpa heading `#`, teks dibagi per paragraf. Contoh di `contoh_unggah/`.
+* **Website**, tab *Deteksi anomali*: unggah CSV sensor (pemisah `,` atau `;`). Kolom angka menjadi sinyal,
+  kolom `anomaly`/`label` (0/1) opsional untuk recall dan alarm palsu. Di browser dipakai PCA T²+Q
+  (hasilnya sama dengan versi Python); Isolation Forest dan VAE ada di `app.py`.
+* **Streamlit** (`app.py`): fitur yang sama, dengan pilihan detektor PCA / Isolation Forest / VAE.
+* Semua berkas diproses di perangkat sendiri; tidak ada yang dikirim ke server.
+  Angka evaluasi di laporan (12 soal uji, benchmark SKAB) berlaku untuk dokumen contoh.
+
 ## Struktur
 | Berkas | Fungsi |
 |---|---|
@@ -58,7 +81,9 @@ Bila Ollama tidak berjalan, RELIA otomatis kembali ke generator ekstraktif.
 | `relia/app.py` | Antarmuka Streamlit |
 | `relia/kb/` | 9 dokumen contoh dengan metadata |
 | `relia/hasil/` | Keluaran simulasi |
-| `docs/index.html` | Website simulator (satu berkas, semua logika di browser) |
+| `docs/index.html` | Website simulator (semua logika di browser) |
+| `docs/vendor/` | pdf.js 3.11.174 (Apache-2.0) untuk membaca PDF unggahan |
+| `contoh_unggah/` | Contoh dokumen untuk dicoba diunggah |
 
 ## Mengganti dengan dokumen nyata
 Simpan SOP/manual/RCA resmi di `relia/kb/` sebagai Markdown dengan header metadata

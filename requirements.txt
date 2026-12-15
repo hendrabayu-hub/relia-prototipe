@@ -3,4 +3,5 @@ pandas
 scikit-learn
 rank-bm25
 streamlit
+pypdf
 # torch (CPU) dipasang terpisah: pip install torch --index-url https://download.pytorch.org/whl/cpu
