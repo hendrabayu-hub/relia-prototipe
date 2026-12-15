@@ -34,7 +34,8 @@ pip install -r requirements.txt
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 git clone --depth 1 https://github.com/waico/SKAB.git
 cd relia
-python benchmark_anomaly.py ../SKAB/data     # benchmark PCA / Isolation Forest / VAE
+python benchmark_anomaly.py ../SKAB/data     # benchmark PCA / Isolation Forest / VAE / GAN (±2 menit di CPU)
+python kalibrasi_alarm.py ../SKAB/data       # kalibrasi alarm palsu ke batas ISA-18.2 (±2 menit)
 python run_simulation.py                     # evaluasi retrieval + generator + guardrail
 streamlit run app.py                         # antarmuka di http://localhost:8501
 ```
@@ -65,23 +66,24 @@ Bila Ollama tidak berjalan, RELIA otomatis kembali ke generator ekstraktif.
   Tanpa header, nama berkas menjadi ID; tanpa heading `#`, teks dibagi per paragraf. Contoh di `contoh_unggah/`.
 * **Website**, tab *Deteksi anomali*: unggah CSV sensor (pemisah `,` atau `;`). Kolom angka menjadi sinyal,
   kolom `anomaly`/`label` (0/1) opsional untuk recall dan alarm palsu. Di browser dipakai PCA T²+Q
-  (hasilnya sama dengan versi Python); Isolation Forest dan VAE ada di `app.py`.
-* **Streamlit** (`app.py`): fitur yang sama, dengan pilihan detektor PCA / Isolation Forest / VAE.
+  (hasilnya sama dengan versi Python); Isolation Forest, VAE, dan GAN ada di `app.py`.
+* **Streamlit** (`app.py`): fitur yang sama, dengan pilihan detektor PCA / Isolation Forest / VAE / GAN.
 * Semua berkas diproses di perangkat sendiri; tidak ada yang dikirim ke server.
   Angka evaluasi di laporan (12 soal uji, benchmark SKAB) berlaku untuk dokumen contoh.
 
 ## Struktur
 | Berkas | Fungsi |
 |---|---|
-| `relia/relia_rag.py` | Indexing, retrieval hibrida BM25 + TF-IDF (RRF), filter status/akses, parent-document SOP, abstain, prompt, guardrail, log |
+| `relia/relia_rag.py` | Indexing, retrieval hibrida BM25 + TF-IDF (RRF), filter status/akses/aset (peralatan), parent-document SOP, abstain, prompt, guardrail, log |
 | `relia/relia_generate.py` | Generator lokal: ekstraktif (offline) atau Ollama (lokal) |
-| `relia/relia_anomaly.py` | Detektor PCA T²+Q, Isolation Forest, VAE (PyTorch) |
+| `relia/relia_anomaly.py` | Detektor PCA T²+Q, Isolation Forest, VAE, dan GAN bergaya TadGAN (PyTorch) |
+| `relia/kalibrasi_alarm.py`, `relia/alarm_config.json` | Logika alarm (ambang, EWMA, on/off-delay) dikalibrasi dengan validasi silang agar alarm palsu ≤ ±1 per 10 menit (ISA-18.2/EEMUA 191) |
 | `relia/benchmark_anomaly.py` | Benchmark pada 34 berkas SKAB |
 | `relia/run_simulation.py` | 12 soal uji retrieval + guardrail |
 | `relia/app.py` | Antarmuka Streamlit |
 | `relia/kb/` | 9 dokumen contoh dengan metadata |
 | `relia/hasil/` | Keluaran simulasi |
-| `docs/index.html` | Website simulator (semua logika di browser) |
+| `docs/index.html` | Website simulator (semua logika di browser); hasil 12 soal uji bisa diunduh (JSON/CSV) |
 | `docs/vendor/` | pdf.js 3.11.174 (Apache-2.0) untuk membaca PDF unggahan |
 | `contoh_unggah/` | Contoh dokumen untuk dicoba diunggah |
 

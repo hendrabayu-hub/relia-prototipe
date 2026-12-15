@@ -1,0 +1,89 @@
+{
+ "sumber": "kalibrasi pada 34 berkas SKAB, target <= 6 alarm palsu/jam (ISA-18.2: ~1 per 10 menit)",
+ "konfigurasi": {
+  "PCA T²+Q": {
+   "k": 1.5,
+   "alpha": 0.3,
+   "on_delay": 30,
+   "off_delay": 0,
+   "hasil_dalam_sampel": {
+    "alarm_palsu_per_jam": 5.875,
+    "per_10_menit": 0.979,
+    "episode_terdeteksi": 0.824,
+    "median_delay_s": 80.5,
+    "FAR_titik": 0.289,
+    "recall_titik": 0.678
+   }
+  },
+  "Isolation Forest": {
+   "k": 1,
+   "alpha": 0.3,
+   "on_delay": 5,
+   "off_delay": 30,
+   "hasil_dalam_sampel": {
+    "alarm_palsu_per_jam": 3.59,
+    "per_10_menit": 0.598,
+    "episode_terdeteksi": 0.706,
+    "median_delay_s": 64.5,
+    "FAR_titik": 0.112,
+    "recall_titik": 0.45
+   }
+  },
+  "VAE": {
+   "k": 1.25,
+   "alpha": 1,
+   "on_delay": 60,
+   "off_delay": 300,
+   "hasil_dalam_sampel": {
+    "alarm_palsu_per_jam": 0.653,
+    "per_10_menit": 0.109,
+    "episode_terdeteksi": 0.882,
+    "median_delay_s": 105.0,
+    "FAR_titik": 0.446,
+    "recall_titik": 0.698
+   }
+  },
+  "GAN (TadGAN-lite)": {
+   "k": 2,
+   "alpha": 0.3,
+   "on_delay": 5,
+   "off_delay": 30,
+   "hasil_dalam_sampel": {
+    "alarm_palsu_per_jam": 5.875,
+    "per_10_menit": 0.979,
+    "episode_terdeteksi": 0.882,
+    "median_delay_s": 60.0,
+    "FAR_titik": 0.319,
+    "recall_titik": 0.809
+   }
+  },
+  "PCA+VAE (keduanya)": {
+   "k": 1.25,
+   "alpha": 0.3,
+   "on_delay": 60,
+   "off_delay": 0,
+   "hasil_dalam_sampel": {
+    "alarm_palsu_per_jam": 3.59,
+    "per_10_menit": 0.598,
+    "episode_terdeteksi": 0.882,
+    "median_delay_s": 109.0,
+    "FAR_titik": 0.191,
+    "recall_titik": 0.61
+   }
+  },
+  "Voting 2 dari 3 (PCA, VAE, GAN)": {
+   "k": 2,
+   "alpha": 0.03,
+   "on_delay": 30,
+   "off_delay": 300,
+   "hasil_dalam_sampel": {
+    "alarm_palsu_per_jam": 0.653,
+    "per_10_menit": 0.109,
+    "episode_terdeteksi": 0.882,
+    "median_delay_s": 91.0,
+    "FAR_titik": 0.449,
+    "recall_titik": 0.731
+   }
+  }
+ }
+}

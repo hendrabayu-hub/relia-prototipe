@@ -12,6 +12,7 @@ import relia_anomaly as ra
 st.set_page_config(page_title="RELIA", page_icon="🔧", layout="wide")
 st.title("RELIA – Reliability Intelligence Assistant")
 st.caption("Prototipe akademik. Alat bantu, bukan pengganti SOP, izin kerja, atau keputusan engineer.")
+ALARM_CFG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "alarm_config.json"), encoding="utf-8"))["konfigurasi"]
 KB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kb")
 
 
@@ -91,40 +92,47 @@ with tab_anom:
         df = df.dropna(subset=sig)
         c1, c2 = st.columns(2)
         ntr = int(c1.number_input("Baris latih normal", 20, max(21, len(df) - 20), min(400, int(len(df) * .8))))
-        det_name = c2.selectbox("Detektor", ["PCA T²+Q", "Isolation Forest", "VAE (perlu PyTorch)"])
+        det_name = c2.selectbox("Detektor", ["PCA T²+Q", "Isolation Forest", "VAE (perlu PyTorch)", "GAN TadGAN-lite (perlu PyTorch)"])
         if len(sig) < 2:
             st.error("Perlu minimal 2 kolom angka.")
         elif st.button("Hitung skor anomali"):
             X = df[sig].to_numpy(float)
             sc = ra.Scaler().fit(X[:ntr]); Z = sc(X)
-            det = {"PCA T²+Q": ra.PCADetector, "Isolation Forest": ra.IFDetector}.get(det_name, ra.VAEDetector)()
+            det = {"PCA T²+Q": ra.PCADetector, "Isolation Forest": ra.IFDetector,
+                   "GAN TadGAN-lite (perlu PyTorch)": ra.GANDetector}.get(det_name, ra.VAEDetector)()
             try:
                 with st.spinner("Melatih detektor…"):
                     det.fit(Z[:ntr])
             except ImportError:
-                st.error("VAE memerlukan PyTorch: pip install torch --index-url https://download.pytorch.org/whl/cpu")
+                st.error("VAE dan GAN memerlukan PyTorch: pip install torch --index-url https://download.pytorch.org/whl/cpu")
                 st.stop()
             s = det.score(Z) / det.thr
-            if det_name.startswith("VAE"):  # skor jendela: titik awal tanpa jendela diisi 0
+            if det_name.startswith(("VAE", "GAN")):  # skor jendela: titik awal tanpa jendela diisi 0
                 s = np.concatenate([np.zeros(len(Z) - len(s)), s])
             chart = pd.DataFrame({"skor/ambang": s, "ambang": 1.0})
             if lab:
                 chart["label anomali"] = df[lab].to_numpy(float) * max(1.5, float(np.nanmax(s[ntr:])) * .9)
             st.line_chart(chart)
-            run, first = 0, None
-            for i in range(ntr, len(s)):
-                run = run + 1 if s[i] > 1 else 0
-                if run >= 5:
-                    first = i; break
+            cfg = ALARM_CFG[{"VAE (perlu PyTorch)": "VAE", "GAN TadGAN-lite (perlu PyTorch)": "GAN (TadGAN-lite)"}.get(det_name, det_name)]
+            al = ra.AlarmLogic(cfg["k"], cfg["alpha"], cfg["on_delay"], cfg["off_delay"])
+            act = al.active(s)
+            ev = [int(i) for i in np.flatnonzero(act & ~np.r_[False, act[:-1]]) if i >= ntr]
+            st.caption(f"Logika alarm ISA-18.2 terkalibrasi: ambang ×{cfg['k']}, EWMA α={cfg['alpha']}, on-delay {cfg['on_delay']} titik, "
+                       f"off-delay {cfg['off_delay']} titik.")
+            first = ev[0] if ev else None
+            msg = f"Peristiwa alarm setelah data latih: **{len(ev)}**"
             if lab:
-                y, p = df[lab].to_numpy()[ntr:] > 0, s[ntr:] > 1
-                st.write(f"Recall: **{100 * (p & y).sum() / max(1, y.sum()):.0f}%** · alarm palsu: "
-                         f"**{100 * (p & ~y).sum() / max(1, (~y).sum()):.0f}%** (data uji setelah baris latih)")
+                y, p = df[lab].to_numpy()[ntr:] > 0, act[ntr:]
+                yy = df[lab].to_numpy() > 0
+                nfa = sum(not yy[i] for i in ev); jam = (~y).sum() / 3600
+                msg += (f" · alarm palsu: **{nfa}** ({nfa / max(jam, 1e-9):.1f} per jam periode normal, asumsi 1 titik = 1 detik;"
+                        f" batas ISA-18.2 ±6/jam) · titik anomali tertutup alarm: **{100 * (p & y).sum() / max(1, y.sum()):.0f}%**")
+            st.write(msg)
             if first is None:
-                st.info("Tidak ada alarm (aturan 5 titik berturut-turut di atas ambang).")
+                st.info("Tidak ada alarm setelah data latih.")
             else:
                 alarm = {"peralatan": f.name, "detektor": det_name, "titik_alarm": int(first),
-                         "skor_per_ambang": round(float(s[first]), 2)}
+                         "logika_alarm": "terkalibrasi (target laju alarm ISA-18.2)", "skor_per_ambang": round(float(al.smooth(s)[first]), 2)}
                 if hasattr(det, "contributions"):
                     c = det.contributions(Z[first - 4:first + 1]).mean(0)
                     alarm["sinyal_kontributor"] = [(sig[k], round(float(c[k]) * 100, 1)) for k in np.argsort(c)[::-1][:3]]

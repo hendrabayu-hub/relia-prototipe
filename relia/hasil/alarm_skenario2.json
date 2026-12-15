@@ -1,1 +1,1 @@
-{"detektor": "VAE", "waktu": "2020-03-09T10:24:39.000000", "skor_per_ambang": 2.21, "sinyal_kontributor": [["Volume Flow RateRMS", 50.7], ["Pressure", 12.9], ["Thermocouple", 12.7]]}
+{"detektor": "VAE", "logika_alarm": "terkalibrasi (target laju alarm ISA-18.2)", "waktu": "2020-03-09T10:26:57.000000", "skor_per_ambang": 4.44, "sinyal_kontributor": [["Temperature", 59.0], ["Thermocouple", 23.6], ["Volume Flow RateRMS", 4.4]]}

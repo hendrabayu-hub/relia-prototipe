@@ -18,6 +18,8 @@ SYNONYMS = {"raw mill": "VRM vertical raw mill 6R1", "6r1": "VRM vertical raw mi
             "cement mill": "tube mill CM", "pompa": "pump pompa air sirkulasi",
             "pump": "pompa", "loto": "isolasi energi gembok lock-out tag-out"}
 SAFETY_WORDS = ["isolasi", "gembok", "loto", "tekanan", "confined", "ruang terbatas", "energi nol", "rack-out"]
+GENERAL_TERMS = {"semua peralatan", "umum"}   # dokumen yang berlaku untuk semua aset (mis. kebijakan K3/MOC)
+GENERIC_SKIP = {"setting", "parameter"}
 ABSTAIN_MSG = "Informasi belum ditemukan di dokumen resmi."
 
 
@@ -83,6 +85,7 @@ class Index:
     def __init__(self, folder=None, use_neural=False, docs=None):
         self.docs = docs if docs is not None else load_docs(folder)
         self.chunks = [c for d in self.docs for c in chunk(d)]
+        self.vocab = set().union(*[self._terms(c.get("peralatan", "")) for c in self.chunks]) - GENERAL_TERMS
         corpus = [self._repr(c) for c in self.chunks]
         self.bm25 = BM25Okapi([self._tok(t) for t in corpus])
         self.tfidf = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)
@@ -94,6 +97,14 @@ class Index:
             self.E = self.enc.encode(corpus, normalize_embeddings=True)
 
     @staticmethod
+    def _terms(peralatan):
+        return {t.strip().lower() for t in peralatan.split(",") if len(t.strip()) > 2} - GENERIC_SKIP
+
+    def _asset_ok(self, c, terms):
+        own = self._terms(c.get("peralatan", ""))
+        return (not own) or bool(own & GENERAL_TERMS) or bool(own & terms)
+
+    @staticmethod
     def _repr(c):
         return f"{c['judul']}. {c['bagian']}. {c['peralatan']}. {c['text']}"
 
@@ -102,7 +113,16 @@ class Index:
         return re.findall(r"[a-z0-9]+", t.lower())
 
     # ------------------------------------------------------------ retrieval
-    def search(self, query, role="teknisi", k=4, only_valid=True):
+    def equipment_terms(self, text):
+        """Peralatan yang disebut di teks (cocok utuh dengan istilah di metadata `peralatan`)."""
+        t = text.lower()
+        return {term for term in self.vocab if re.search(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])", t)}
+
+    def search(self, query, role="teknisi", k=4, only_valid=True, context=""):
+        """context: teks tambahan untuk mengenali peralatan (mis. nama peralatan dari alarm sensor).
+        Filter aset: bila peralatan dikenali, hanya dokumen peralatan itu dan dokumen umum yang boleh
+        diambil; dokumen tanpa metadata peralatan tetap boleh (cadangan); bila hasilnya kosong, filter dilepas."""
+        terms = self.equipment_terms(query + " " + context)
         q = query + " " + " ".join(v for s, v in SYNONYMS.items() if s in query.lower())
         bm = self.bm25.get_scores(self._tok(q))
         tf = (self.M @ self.tfidf.transform([q]).T).toarray().ravel()
@@ -115,6 +135,9 @@ class Index:
         keep = [i for i in np.argsort(-rrf, kind="stable")
                 if (not only_valid or self.chunks[i]["status"] == "berlaku")
                 and self.chunks[i]["akses"] <= ROLE_LEVEL[role]]
+        if terms:
+            filt = [i for i in keep if self._asset_ok(self.chunks[i], terms)]
+            keep = filt or keep
         hits = keep[:k]
         # skor relevansi untuk ambang abstain: kemiripan TF-IDF tertinggi di antara hasil
         rel = float(max((tf[i] for i in hits), default=0.0))
@@ -179,7 +202,7 @@ def expand_procedures(index, hits):
 
 def ask(index, question, role="teknisi", sensor=None, cot=False, k=4, min_rel=0.12, log="relia_log.jsonl",
         full_procedure=True):
-    hits, rel = index.search(question, role, k)
+    hits, rel = index.search(question, role, k, context=(sensor or {}).get("peralatan", "") if isinstance(sensor, dict) else "")
     if full_procedure:
         hits = expand_procedures(index, hits)
     if rel < min_rel:

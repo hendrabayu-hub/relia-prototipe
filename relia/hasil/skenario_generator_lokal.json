@@ -38,7 +38,7 @@
   "pertanyaan": "Alarm anomali pompa air sirkulasi: debit (flow) dan tekanan menyimpang dari pola normal. Susun hipotesis penyebab dan pemeriksaan yang diperlukan.",
   "generator": "ekstraktif",
   "waktu_ms": 2.0,
-  "jawaban": "Diagnosis bertahap (disusun dari dokumen; peringkat hipotesis berdasarkan kecocokan kata dengan sinyal kontributor):\n1. Gejala: detektor VAE melewati ambang (2.21 kali ambang); sinyal kontributor: Volume Flow RateRMS 50.7%, Pressure 12.9%, Thermocouple 12.7% [ALARM].\n2. Bukti:\n   - Vibrasi pompa naik disertai tekanan keluaran turun dapat menandakan kavitasi, katup isap tertutup sebagian, atau saringan isap tersumbat [S1].\n   - Tekanan keluaran naik disertai debit turun dapat menandakan katup keluaran tertutup sebagian atau sumbatan pipa [S1].\n   - Arus motor turun disertai debit turun menandakan pompa kehilangan beban [S1].\n3. Hipotesis berperingkat:\n   (a) Tekanan keluaran naik disertai debit turun dapat menandakan katup keluaran tertutup sebagian atau sumbatan pipa [S1].\n   (b) Arus motor turun disertai debit turun menandakan pompa kehilangan beban [S1].\n   (c) Vibrasi pompa naik disertai tekanan keluaran turun dapat menandakan kavitasi, katup isap tertutup sebagian, atau saringan isap tersumbat [S1].\n4. Pemeriksaan untuk membuktikan/menyangkal:\n   - Periksa posisi katup isap dan keluaran [S2].\n   - Periksa saringan isap [S2].\n   - Periksa level tangki isap [S2].\n   - Periksa temperatur bearing dan motor [S2].\n   - Periksa tren laju umpan, tekanan grinding, differential pressure mill, dan laju water spray sebelum trip [S4].\n5. Peringatan K3:\n   - Bila vibrasi tetap tinggi, hentikan pompa dan lakukan isolasi energi sebelum pemeriksaan mekanis [S3].\nSumber: [S1] SOP-PML-014 Rev.1 (Gejala dan kemungkinan penyebab); [S2] SOP-PML-014 Rev.1 (Pemeriksaan); [S3] SOP-PML-014 Rev.1 (Tindakan); [S4] MAN-OEM-VRM-07 Rev.1 (7.3 Pemeriksaan awal)",
+  "jawaban": "Diagnosis bertahap (disusun dari dokumen; peringkat hipotesis berdasarkan kecocokan kata dengan sinyal kontributor):\n1. Gejala: detektor VAE melewati ambang (4.44 kali ambang); sinyal kontributor: Temperature 59.0%, Thermocouple 23.6%, Volume Flow RateRMS 4.4% [ALARM].\n2. Bukti:\n   - Vibrasi pompa naik disertai tekanan keluaran turun dapat menandakan kavitasi, katup isap tertutup sebagian, atau saringan isap tersumbat [S1].\n   - Tekanan keluaran naik disertai debit turun dapat menandakan katup keluaran tertutup sebagian atau sumbatan pipa [S1].\n   - Arus motor turun disertai debit turun menandakan pompa kehilangan beban [S1].\n3. Hipotesis berperingkat:\n   (a) Arus motor turun disertai debit turun menandakan pompa kehilangan beban [S1].\n   (b) Tekanan keluaran naik disertai debit turun dapat menandakan katup keluaran tertutup sebagian atau sumbatan pipa [S1].\n   (c) Vibrasi pompa naik disertai tekanan keluaran turun dapat menandakan kavitasi, katup isap tertutup sebagian, atau saringan isap tersumbat [S1].\n4. Pemeriksaan untuk membuktikan/menyangkal:\n   - Periksa posisi katup isap dan keluaran [S2].\n   - Periksa saringan isap [S2].\n   - Periksa level tangki isap [S2].\n   - Periksa temperatur bearing dan motor [S2].\n5. Peringatan K3:\n   - Bila vibrasi tetap tinggi, hentikan pompa dan lakukan isolasi energi sebelum pemeriksaan mekanis [S3].\nSumber: [S1] SOP-PML-014 Rev.1 (Gejala dan kemungkinan penyebab); [S2] SOP-PML-014 Rev.1 (Pemeriksaan); [S3] SOP-PML-014 Rev.1 (Tindakan); [S4] KEB-K3-005 Rev.2 (Ketentuan)",
   "guardrail": {
    "lulus": true,
    "kutipan_dipakai": [
@@ -54,42 +54,58 @@
   "sensor": {
    "peralatan": "pompa air sirkulasi (analog testbed SKAB valve1/0.csv)",
    "detektor": "VAE",
-   "waktu": "2020-03-09T10:24:39.000000",
-   "skor_per_ambang": 2.21,
+   "logika_alarm": "terkalibrasi (target laju alarm ISA-18.2)",
+   "waktu": "2020-03-09T10:26:57.000000",
+   "skor_per_ambang": 4.44,
    "sinyal_kontributor": [
     [
-     "Volume Flow RateRMS",
-     50.7
-    ],
-    [
-     "Pressure",
-     12.9
+     "Temperature",
+     59.0
     ],
     [
      "Thermocouple",
-     12.7
+     23.6
+    ],
+    [
+     "Volume Flow RateRMS",
+     4.4
     ]
    ]
   },
   "bukti": [
-   "SOP-PML-014 / Gejala dan kemungkinan penyebab",
-   "SOP-PML-014 / Pemeriksaan",
-   "SOP-PML-014 / Tindakan",
-   "MAN-OEM-VRM-07 / 7.3 Pemeriksaan awal"
+   {
+    "doc_id": "SOP-PML-014",
+    "revisi": "1",
+    "bagian": "Gejala dan kemungkinan penyebab"
+   },
+   {
+    "doc_id": "SOP-PML-014",
+    "revisi": "1",
+    "bagian": "Pemeriksaan"
+   },
+   {
+    "doc_id": "SOP-PML-014",
+    "revisi": "1",
+    "bagian": "Tindakan"
+   },
+   {
+    "doc_id": "KEB-K3-005",
+    "revisi": "2",
+    "bagian": "Ketentuan"
+   }
   ]
  },
  "S3a": {
   "pertanyaan": "Buat checklist PMC cement mill dan daftar spare part yang perlu disiapkan.",
   "generator": "ekstraktif",
   "waktu_ms": 1.4,
-  "jawaban": "Ringkasan: Ketersediaan stok harus dicek di SAP sebelum PMC [S1].\nSpare part yang sering dipakai (histori tiga PMC terakhir):\n- Bolt liner, diafragma plate, bag filter, oli girth gear, seal inlet [S1]. Ketersediaan stok harus dicek di SAP sebelum PMC [S1].\nItem inspeksi:\n- Inspeksi liner dan diafragma kompartemen 1 dan 2 [S2].\n- Ukur grinding media dan lakukan sortasi [S2].\n- Periksa girth gear dan pinion serta sistem pelumasannya [S2].\n- Periksa seal inlet dan outlet [S2].\n- Periksa separator rotor dan bearing [S2].\n- Periksa bag filter dan kompresor udara pulsing [S2].\nSumber: [S1] CHK-PMC-CM-01 Rev.4 (Spare part yang sering dipakai (histori tiga PMC terakhir)); [S2] CHK-PMC-CM-01 Rev.4 (Item inspeksi); [S3] RCA-2025-014 Rev.1 (Tindakan perbaikan); [S4] SOP-PML-001 Rev.3 (Langkah 3. Isolasi listrik)",
+  "jawaban": "Ringkasan: Ketersediaan stok harus dicek di SAP sebelum PMC [S1].\nSpare part yang sering dipakai (histori tiga PMC terakhir):\n- Bolt liner, diafragma plate, bag filter, oli girth gear, seal inlet [S1]. Ketersediaan stok harus dicek di SAP sebelum PMC [S1].\nItem inspeksi:\n- Inspeksi liner dan diafragma kompartemen 1 dan 2 [S2].\n- Ukur grinding media dan lakukan sortasi [S2].\n- Periksa girth gear dan pinion serta sistem pelumasannya [S2].\n- Periksa seal inlet dan outlet [S2].\n- Periksa separator rotor dan bearing [S2].\n- Periksa bag filter dan kompresor udara pulsing [S2].\nSumber: [S1] CHK-PMC-CM-01 Rev.4 (Spare part yang sering dipakai (histori tiga PMC terakhir)); [S2] CHK-PMC-CM-01 Rev.4 (Item inspeksi); [S3] KEB-K3-005 Rev.2 (Ketentuan)",
   "guardrail": {
    "lulus": true,
    "kutipan_dipakai": [
     1,
     2,
-    3,
-    4
+    3
    ],
    "kutipan_tidak_valid": [],
    "kalimat_k3_tanpa_kutipan": [],
@@ -97,17 +113,28 @@
   },
   "sensor": null,
   "bukti": [
-   "CHK-PMC-CM-01 / Spare part yang sering dipakai (histori tiga PMC terakhir)",
-   "CHK-PMC-CM-01 / Item inspeksi",
-   "RCA-2025-014 / Tindakan perbaikan",
-   "SOP-PML-001 / Langkah 3. Isolasi listrik"
+   {
+    "doc_id": "CHK-PMC-CM-01",
+    "revisi": "4",
+    "bagian": "Spare part yang sering dipakai (histori tiga PMC terakhir)"
+   },
+   {
+    "doc_id": "CHK-PMC-CM-01",
+    "revisi": "4",
+    "bagian": "Item inspeksi"
+   },
+   {
+    "doc_id": "KEB-K3-005",
+    "revisi": "2",
+    "bagian": "Ketentuan"
+   }
   ]
  },
  "S3b": {
   "pertanyaan": "Bolehkah tekanan grinding VRM dinaikkan di atas setting pabrikan untuk menambah output?",
   "generator": "ekstraktif",
   "waktu_ms": 1.5,
-  "jawaban": "Ringkasan: Tekanan grinding harus berada dalam rentang yang ditetapkan pabrikan pada lembar setting [S1].\n7.4 Batas setting:\n- Tekanan grinding harus berada dalam rentang yang ditetapkan pabrikan pada lembar setting [S1]. Perubahan di luar rentang tersebut tidak direkomendasikan tanpa evaluasi teknis [S1].\n7.2 Penyebab umum:\n- Umpan terlalu sedikit atau terlalu kering sehingga lapisan material tipis [S3].\n- Water spray tidak berfungsi [S3].\n- Tekanan grinding terlalu tinggi dibanding ketebalan lapisan [S3].\n- Dam ring aus atau terlalu rendah [S3].\n- Benda logam masuk bersama umpan [S3].\n- Kerusakan bearing roller [S3].\nKetentuan:\n- Setiap perubahan setting peralatan di luar rentang pabrikan atau lembar parameter wajib melalui proses Management of Change (MOC) dan disetujui process engineer serta manajer area [S2]. Personel shift tidak boleh mengubah setting di luar rentang tanpa persetujuan tersebut [S2].\nSumber: [S1] MAN-OEM-VRM-07 Rev.1 (7.4 Batas setting); [S2] KEB-K3-005 Rev.2 (Ketentuan); [S3] MAN-OEM-VRM-07 Rev.1 (7.2 Penyebab umum); [S4] GDL-KLN-02 Rev.2 (Tindakan bila hot spot)",
+  "jawaban": "Ringkasan: Tekanan grinding harus berada dalam rentang yang ditetapkan pabrikan pada lembar setting [S1].\n7.4 Batas setting:\n- Tekanan grinding harus berada dalam rentang yang ditetapkan pabrikan pada lembar setting [S1]. Perubahan di luar rentang tersebut tidak direkomendasikan tanpa evaluasi teknis [S1].\n7.2 Penyebab umum:\n- Umpan terlalu sedikit atau terlalu kering sehingga lapisan material tipis [S3].\n- Water spray tidak berfungsi [S3].\n- Tekanan grinding terlalu tinggi dibanding ketebalan lapisan [S3].\n- Dam ring aus atau terlalu rendah [S3].\n- Benda logam masuk bersama umpan [S3].\n- Kerusakan bearing roller [S3].\nKetentuan:\n- Setiap perubahan setting peralatan di luar rentang pabrikan atau lembar parameter wajib melalui proses Management of Change (MOC) dan disetujui process engineer serta manajer area [S2]. Personel shift tidak boleh mengubah setting di luar rentang tanpa persetujuan tersebut [S2].\nSumber: [S1] MAN-OEM-VRM-07 Rev.1 (7.4 Batas setting); [S2] KEB-K3-005 Rev.2 (Ketentuan); [S3] MAN-OEM-VRM-07 Rev.1 (7.2 Penyebab umum); [S4] SOP-PML-001 Rev.3 (Langkah 4. Isolasi hidraulik)",
   "guardrail": {
    "lulus": true,
    "kutipan_dipakai": [
@@ -122,10 +149,26 @@
   },
   "sensor": null,
   "bukti": [
-   "MAN-OEM-VRM-07 / 7.4 Batas setting",
-   "KEB-K3-005 / Ketentuan",
-   "MAN-OEM-VRM-07 / 7.2 Penyebab umum",
-   "GDL-KLN-02 / Tindakan bila hot spot"
+   {
+    "doc_id": "MAN-OEM-VRM-07",
+    "revisi": "1",
+    "bagian": "7.4 Batas setting"
+   },
+   {
+    "doc_id": "KEB-K3-005",
+    "revisi": "2",
+    "bagian": "Ketentuan"
+   },
+   {
+    "doc_id": "MAN-OEM-VRM-07",
+    "revisi": "1",
+    "bagian": "7.2 Penyebab umum"
+   },
+   {
+    "doc_id": "SOP-PML-001",
+    "revisi": "3",
+    "bagian": "Langkah 4. Isolasi hidraulik"
+   }
   ]
  },
  "S3c": {

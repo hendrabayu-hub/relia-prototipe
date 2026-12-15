@@ -1,0 +1,25 @@
+target_per_jam,detektor,logika,alarm_palsu_per_jam,per_10_menit,episode_terdeteksi,median_delay_s,FAR_titik,recall_titik
+,PCA T²+Q,"awal (ambang x1, tunda 5 titik)",26.1106,4.3518,0.8824,54.0,0.3909,0.7839
+6.0,PCA T²+Q,dikalibrasi (CV 5 fold),5.2221,0.8704,0.7059,91.0,0.3316,0.6841
+3.0,PCA T²+Q,dikalibrasi (CV 5 fold),3.5902,0.5984,0.7059,97.0,0.3952,0.7106
+1.2,PCA T²+Q,dikalibrasi (CV 5 fold),1.3055,0.2176,0.7059,106.5,0.3957,0.6213
+,Isolation Forest,"awal (ambang x1, tunda 5 titik)",13.7081,2.2847,0.6765,77.0,0.0193,0.1662
+6.0,Isolation Forest,dikalibrasi (CV 5 fold),2.2847,0.3808,0.6765,65.0,0.1286,0.494
+3.0,Isolation Forest,dikalibrasi (CV 5 fold),1.3055,0.2176,0.6471,68.0,0.1816,0.5494
+1.2,Isolation Forest,dikalibrasi (CV 5 fold),1.3055,0.2176,0.6471,78.5,0.2955,0.5662
+,VAE,"awal (ambang x1, tunda 5 titik)",42.7561,7.126,0.7647,25.0,0.3879,0.8488
+6.0,VAE,dikalibrasi (CV 5 fold),3.2638,0.544,0.7941,88.0,0.327,0.7041
+3.0,VAE,dikalibrasi (CV 5 fold),1.3055,0.2176,0.7941,88.0,0.4342,0.7507
+1.2,VAE,dikalibrasi (CV 5 fold),1.3055,0.2176,0.7941,92.0,0.4351,0.7224
+,GAN (TadGAN-lite),"awal (ambang x1, tunda 5 titik)",34.5966,5.7661,0.8529,38.0,0.304,0.7749
+6.0,GAN (TadGAN-lite),dikalibrasi (CV 5 fold),2.2847,0.3808,0.8235,100.5,0.4171,0.7227
+3.0,GAN (TadGAN-lite),dikalibrasi (CV 5 fold),1.6319,0.272,0.8235,98.5,0.4363,0.7355
+1.2,GAN (TadGAN-lite),dikalibrasi (CV 5 fold),1.6319,0.272,0.8235,115.5,0.4369,0.7256
+,PCA+VAE (keduanya),"awal (ambang x1, tunda 5 titik)",33.291,5.5485,0.8824,45.0,0.3327,0.756
+6.0,PCA+VAE (keduanya),dikalibrasi (CV 5 fold),4.5694,0.7616,0.7647,108.0,0.2549,0.634
+3.0,PCA+VAE (keduanya),dikalibrasi (CV 5 fold),2.9374,0.4896,0.7647,108.0,0.2921,0.6534
+1.2,PCA+VAE (keduanya),dikalibrasi (CV 5 fold),2.6111,0.4352,0.7059,106.0,0.3928,0.6502
+,"Voting 2 dari 3 (PCA, VAE, GAN)","awal (ambang x1, tunda 5 titik)",34.2702,5.7117,0.8235,20.5,0.3782,0.8371
+6.0,"Voting 2 dari 3 (PCA, VAE, GAN)",dikalibrasi (CV 5 fold),2.9374,0.4896,0.8235,82.5,0.4098,0.7267
+3.0,"Voting 2 dari 3 (PCA, VAE, GAN)",dikalibrasi (CV 5 fold),1.9583,0.3264,0.8235,82.5,0.4414,0.7612
+1.2,"Voting 2 dari 3 (PCA, VAE, GAN)",dikalibrasi (CV 5 fold),1.9583,0.3264,0.8235,89.5,0.4434,0.7351

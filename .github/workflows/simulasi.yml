@@ -20,6 +20,9 @@ jobs:
       - name: Benchmark deteksi anomali
         working-directory: relia
         run: python benchmark_anomaly.py ../SKAB/data | tee hasil/benchmark_actions.txt
+      - name: Kalibrasi logika alarm (ISA-18.2)
+        working-directory: relia
+        run: python kalibrasi_alarm.py ../SKAB/data | tee hasil/kalibrasi_alarm_actions.txt
       - name: Evaluasi retrieval + generator lokal + guardrail
         working-directory: relia
         run: python run_simulation.py | tee hasil/simulasi_actions.txt
